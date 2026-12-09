@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Locker</title>
+<meta name="description" content="កម្មវិធីគ្រប់គ្រងទូសម្ភារៈសិស្ស វិទ្យាល័យព្រះស៊ីសុវត្ថិ NGS">
+<meta name="theme-color" content="#F4F6F8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Locker">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --pri: #1F4FD1; --pri2: #1F4FD1; --pink: #163BA0; --ink: #0F1B2D; --muted: #64748b; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: 'Kantumruy Pro', system-ui, sans-serif; color: var(--ink);
+         background: #F4F6F8;
+         display: flex; align-items: center; justify-content: center; padding: 24px;
+         padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .card { width: 100%; max-width: 420px; text-align: center; }
+  .logo { width: 150px; height: 150px; border-radius: 50%; background: #fff; padding: 4px; margin: 0 auto 20px;
+          box-shadow: 0 18px 40px -16px rgba(31,79,209,.45); animation: pop .6s cubic-bezier(.16,1,.3,1) both; }
+  .logo img { width: 100%; height: 100%; border-radius: 50%; display: block; }
+  .logo.sq { border-radius: 32px; padding: 0; background: #1F4FD1; }
+  .logo.sq img { border-radius: 32px; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+  h1 { font-size: 24px; line-height: 1.5; }
+  .sub { color: var(--muted); font-size: 14px; margin-top: 4px; line-height: 1.7; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; cursor: pointer;
+         font: inherit; font-weight: 600; font-size: 16px; padding: 14px 18px; border-radius: 14px; margin-top: 12px;
+         text-decoration: none; transition: transform .15s; }
+  .btn:active { transform: scale(.98); }
+  .primary { color: #fff; background: linear-gradient(135deg, var(--pri), var(--pri2) 60%, var(--pink)); box-shadow: 0 10px 24px -12px rgba(31,79,209,.6); }
+  .ghost { color: var(--pri); background: rgba(255,255,255,.8); border: 1.5px solid #fff; }
+  .box { background: rgba(255,255,255,.7); border: 1px solid #fff; border-radius: 16px; padding: 16px 18px; margin-top: 18px; text-align: left; font-size: 14.5px; line-height: 1.9;
+         -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .box b { color: #1F4FD1; }
+  .hide { display: none !important; }
+  .spin { width: 28px; height: 28px; border: 3px solid #EAF0FF; border-top-color: var(--pri2); border-radius: 50%; margin: 18px auto 0; animation: r .8s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  .foot { margin-top: 22px; font-size: 12px; color: #94a3b8; }
+  #sbCover { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #F4F6F8; z-index: 40; pointer-events: none; }
+  .app-frame { position: fixed; top: 0; left: 0; right: 0; width: 100%; height: 100vh; height: 100lvh; border: 0; background: transparent; opacity: 0; transition: opacity .25s; }
+  .app-frame.ready { opacity: 1; }
+  .app-frame:not(.ready) { pointer-events: none; }
+  html.app-mode, body.app-mode { padding: 0; overflow: hidden; height: 100%; }
+  body.app-mode .card { position: fixed; inset: 0; width: 100%; max-width: none; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; transition: opacity .35s; }
+  body.app-mode .card > * { max-width: 420px; width: 100%; }
+  body.app-mode .card > .logo { width: 150px; }
+  body.app-mode.loaded .card { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo sq"><img src="icon-192.png" alt="Locker"></div>
+    <h1>Locker</h1>
+    <p class="sub" id="sub">គ្រប់គ្រងទូសម្ភារៈសិស្ស · វិទ្យាល័យព្រះស៊ីសុវត្ថិ</p>
+
+    <div id="launching" class="hide">
+      <div class="spin"></div>
+      <p class="sub" style="margin-top:12px">កំពុងបើកប្រព័ន្ធ...</p>
+    </div>
+
+    <div id="setup" class="hide">
+      <button id="installBtn" class="btn primary hide">⬇️ ដំឡើង App</button>
+      <div id="iosHelp" class="box hide">
+        <b>ដំឡើងលើ iPhone / iPad</b><br>
+        ១. ចុចប៊ូតុង <b>Share</b> (ការ៉េមានព្រួញ ⬆️) ខាងក្រោម<br>
+        ២. រំកិលចុះ ហើយចុច <b>«Add to Home Screen»</b><br>
+        ៣. ចុច <b>«Add»</b> — រូប App នឹងលេចលើអេក្រង់
+      </div>
+      <div id="otherHelp" class="box hide">
+        <b>ដំឡើង App</b><br>
+        • <b>Android:</b> ចុច ⋮ → <b>«Install app»</b> ឬ «Add to Home screen»<br>
+        • <b>PC / Mac:</b> ចុចរូប ⊕ «Install» នៅចុងប្រអប់ URL
+      </div>
+      <a id="openBtn" class="btn ghost" href="#">បើកប្រព័ន្ធ (មិនដំឡើង) →</a>
+      <a class="btn ghost" href="../">← ប្រព័ន្ធគ្រប់គ្រងស្តុក</a>
+    </div>
+
+    <div id="offline" class="box hide">គ្មានអ៊ីនធឺណិត — សូមភ្ជាប់អ៊ីនធឺណិត ហើយបើកម្ដងទៀត។
+      <button class="btn primary" onclick="location.reload()">ព្យាយាមម្ដងទៀត</button></div>
+
+    <p class="foot">© Preah Sisowath High School · Locker</p>
+  </main>
+
+<script>
+  // Link ប្រព័ន្ធ (Google Apps Script /exec) — បើប្ដូរ Deployment សូមកែតែត្រង់នេះ
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbzhM5F4rfr5Y-WuUzUSMiLkc-8MompsipvIb24N1isfe1LsubRhsfIhO09ZL8mSNw/exec';
+  var FIXED = { app: 'locker' }; // parameter ថេរ (ឧ. app=locker)
+
+  var $ = function (id) { return document.getElementById(id); };
+  var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var fromApp = /[?&]source=app\b/.test(location.search);
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  var qs = new URLSearchParams(location.search);
+  var wantOpen = /[?&]open=1\b/.test(location.search);
+  ['source', 'open'].forEach(function (k) { qs.delete(k); });
+  Object.keys(FIXED).forEach(function (k) { qs.set(k, FIXED[k]); });
+  var target = APP_URL + (qs.toString() ? '?' + qs.toString() : '');
+  $('openBtn').href = target;
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});
+
+  // បើកប្រព័ន្ធនៅក្នុង App (iframe ពេញអេក្រង់) — គ្មានរបារ URL និងគ្មានផ្ទាំងសារ Google Apps Script
+  function launch() {
+    if (!navigator.onLine) { $('offline').classList.remove('hide'); return; }
+    document.body.classList.add('app-mode'); document.documentElement.classList.add('app-mode');
+    $('setup').classList.add('hide');
+    $('launching').classList.remove('hide');
+    var sbc = document.createElement('div'); sbc.id = 'sbCover'; document.body.appendChild(sbc);
+    var f = document.createElement('iframe');
+    f.id = 'appFrame'; f.className = 'app-frame';
+    f.title = 'Locker';
+    f.allow = 'clipboard-write; fullscreen';
+    function reveal() { f.classList.add('ready'); document.body.classList.add('loaded'); }
+    f.addEventListener('load', function () { setTimeout(reveal, 400); });
+    f.src = target;
+    document.body.appendChild(f);
+    function fit() {
+      var h = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
+      f.style.top = 'env(safe-area-inset-top, 0px)';
+      f.style.height = 'calc(' + h + 'px - env(safe-area-inset-top, 0px))';
+    }
+    fit(); [100, 400, 1000, 2000].forEach(function (ms) { setTimeout(fit, ms); });
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(fit, 300); });
+    setTimeout(reveal, 15000);
+  }
+
+  // PC/Mac: បើកប្រព័ន្ធភ្លាម · ទូរស័ព្ទ: បង្ហាញរបៀបដំឡើង (លើកលែងបើកពី App)
+  var isMobile = isIOS || /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent);
+  $('openBtn').addEventListener('click', function (e) { e.preventDefault(); launch(); });
+  if (isStandalone || fromApp || wantOpen || !isMobile) {
+    launch();
+  } else {
+    $('setup').classList.remove('hide');
+    if (isIOS) $('iosHelp').classList.remove('hide'); else $('otherHelp').classList.remove('hide');
+  }
+
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    $('installBtn').classList.remove('hide');
+    $('otherHelp').classList.add('hide');
+  });
+  $('installBtn').addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.finally(function () { deferred = null; $('installBtn').classList.add('hide'); });
+  });
+  window.addEventListener('appinstalled', function () {
+    $('installBtn').classList.add('hide');
+    $('otherHelp').classList.remove('hide');
+    $('otherHelp').innerHTML = '<b>✅ បានដំឡើងរួចរាល់!</b><br>រក App <b>«Locker»</b> លើអេក្រង់ ឬក្នុងបញ្ជី App។';
+  });
+</script>
+</body>
+</html>
